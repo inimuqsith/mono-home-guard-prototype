@@ -1,0 +1,8 @@
+/target
+/.venv-tts
+/.llama-cpp
+/models
+*.7z
+.env
+__pycache__/
+*.pyc

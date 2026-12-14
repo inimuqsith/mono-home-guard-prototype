@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "home-guard-prototype",
+  "canonical_name": "Home Guard Prototype",
+  "fallback": ["requested", "en", "canonical_name"],
+  "locales": {
+    "en": {
+      "display_name": "Home Guard Prototype",
+      "summary": "AI door guard prototype on Arduino Uno R3 with HC-SR04 ultrasonic sensor, SG90 servo, 16x2 I2C LCD, LEDs, active 5V buzzer, and Indonesian TTS.",
+      "description": "Monitors the front door with an HC-SR04 ultrasonic sensor, greets visitors via Indonesian TTS and 16x2 I2C LCD, requests owner approval before unlocking the SG90 door servo, and triggers an active 5V buzzer + red LED alarm on denial.",
+      "setup_guidance": "Flash firmware/guard_uno/guard_uno.ino to an Arduino Uno R3 wired per the hardware specification, or pass --serial sim for software simulation.",
+      "permissions": "Controls physical door servo, LEDs, LCD, and buzzer over USB serial (115200 baud); door opening requires explicit owner approval.",
+      "labels": {
+        "chat.speak": "Speak to Visitor",
+        "guard.door_open": "Open Door",
+        "guard.door_close": "Close Door",
+        "guard.alarm": "Trigger Alarm",
+        "guard.lcd": "Update Door LCD",
+        "guard.status": "Door Guard Status"
+      }
+    },
+    "id": {
+      "display_name": "Home Guard Prototype",
+      "summary": "Prototipe penjaga pintu AI pada Arduino Uno R3 dengan sensor ultrasonik HC-SR04, servo SG90, LCD I2C 16x2, LED, buzzer aktif 5V, dan TTS bahasa Indonesia.",
+      "description": "Memantau pintu depan menggunakan sensor ultrasonik HC-SR04, menyapa tamu melalui TTS bahasa Indonesia dan LCD I2C 16x2, meminta persetujuan pemilik sebelum membuka servo pintu SG90, serta membunyikan alarm buzzer aktif 5V dan LED merah bila ditolak.",
+      "setup_guidance": "Unggah firmware/guard_uno/guard_uno.ino ke Arduino Uno R3 sesuai konfigurasi kabel, atau gunakan --serial sim untuk simulasi perangkat lunak.",
+      "permissions": "Mengendalikan servo pintu, LED, LCD, dan buzzer melalui serial USB (115200 baud); pembukaan pintu memerlukan persetujuan pemilik.",
+      "labels": {
+        "chat.speak": "Bicara ke Tamu",
+        "guard.door_open": "Buka Pintu",
+        "guard.door_close": "Tutup Pintu",
+        "guard.alarm": "Bunyikan Alarm",
+        "guard.lcd": "Perbarui LCD Pintu",
+        "guard.status": "Status Penjaga Pintu"
+      }
+    }
+  },
+  "technical": {
+    "binary": "body-home-guard-prototype",
+    "waist2": "monoharness.body.v1",
+    "protocol_version": "1.0",
+    "capabilities": [
+      "approval.prompt",
+      "chat.speak",
+      "guard.alarm",
+      "guard.door_close",
+      "guard.door_open",
+      "guard.lcd",
+      "guard.status"
+    ]
+  }
+}

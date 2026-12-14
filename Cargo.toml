@@ -1,0 +1,32 @@
+[workspace]
+
+[package]
+name = "body-home-guard-prototype"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Home Guard prototype Waist-2 (monoharness.body.v1) body binary: Arduino Uno R3 (HC-SR04, SG90, LCD I2C, LEDs, active 5V buzzer) + Indonesian TTS"
+
+[[bin]]
+name = "body-home-guard-prototype"
+path = "src/main.rs"
+
+[dependencies]
+monoharness-body-kit = { version = "0.1.0", path = "../mono-sdk/body-kit" }
+monoharness-body-sdk = { version = "0.1.0", path = "../mono-sdk/sdk/rust" }
+reqwest = { version = "0.13", features = ["blocking", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1" }
+serialport = { version = "4", default-features = false }
+toml = "0.9"
+
+[dev-dependencies]
+tempfile = "3.27"
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
