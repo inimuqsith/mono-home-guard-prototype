@@ -815,6 +815,12 @@ impl BodyHandler for GuardBody {
         })
     }
 
+    fn discover_meta(&self) -> Option<serde_json::Value> {
+        monoharness_body_kit::discover_meta_from_plugin_metadata(include_str!(
+            "../plugin-metadata.json"
+        ))
+    }
+
     fn execute(&mut self, params: ActionExecuteParams) -> Result<ActionExecuteResult, Waist2Error> {
         if params.audience.is_empty() {
             return Err(Waist2Error::undeclared_audience());

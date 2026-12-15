@@ -1,8 +1,358 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "home-guard-prototype",
   "canonical_name": "Home Guard Prototype",
   "fallback": ["requested", "en", "canonical_name"],
+  "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2 4 5.5v6c0 5.2 3.4 9.7 8 10.5 4.6-.8 8-5.3 8-10.5v-6L12 2z\"/><circle cx=\"12\" cy=\"11\" r=\"2\"/><path d=\"M12 13v3\"/></svg>",
+  "assistant_scope": "all_assistants",
+  "config_schema": [
+    {
+      "key": "serial",
+      "type": "string",
+      "label": {
+        "en": "Serial Port / Mode",
+        "id": "Port Serial / Mode"
+      },
+      "description": {
+        "en": "USB serial device path for the Arduino Uno R3 (e.g. /dev/ttyACM0) or 'sim' for software simulation.",
+        "id": "Jalur perangkat serial USB untuk Arduino Uno R3 (mis. /dev/ttyACM0) atau 'sim' untuk simulasi."
+      },
+      "default": "/dev/ttyACM0",
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "baud",
+      "type": "number",
+      "label": {
+        "en": "Serial Baud Rate",
+        "id": "Baud Rate Serial"
+      },
+      "description": {
+        "en": "UART baud rate for Arduino Uno R3 communication.",
+        "id": "Kecepatan baud UART untuk komunikasi Arduino Uno R3."
+      },
+      "default": 115200,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "place",
+      "type": "string",
+      "label": {
+        "en": "Door Place ID",
+        "id": "ID Tempat Pintu"
+      },
+      "description": {
+        "en": "Waist-2 place identifier owned by the door guard body.",
+        "id": "Pengenal tempat Waist-2 yang dimiliki oleh body penjaga pintu."
+      },
+      "default": "guard:door",
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "owner_actors",
+      "type": "string_list",
+      "label": {
+        "en": "Owner Actor IDs",
+        "id": "ID Aktor Pemilik"
+      },
+      "description": {
+        "en": "Canonical owner actor IDs included in every door arrival audience.",
+        "id": "ID aktor pemilik kanonik yang disertakan di setiap audiens kedatangan tamu."
+      },
+      "default": [],
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "visitor_account",
+      "type": "string",
+      "label": {
+        "en": "Visitor Account ID",
+        "id": "ID Akun Tamu"
+      },
+      "description": {
+        "en": "Account ID used as the percept actor for visitors detected at the door.",
+        "id": "ID akun yang digunakan sebagai aktor percept untuk tamu yang terdeteksi di pintu."
+      },
+      "default": "guard:visitor",
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "owner_places",
+      "type": "string_list",
+      "label": {
+        "en": "Owner Notification Places",
+        "id": "Tempat Notifikasi Pemilik"
+      },
+      "description": {
+        "en": "Owner DM places used to ask for door approval (e.g. tg:dm:123).",
+        "id": "Tempat DM pemilik yang digunakan untuk meminta persetujuan buka pintu (mis. tg:dm:123)."
+      },
+      "default": [],
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "sample_ms",
+      "type": "number",
+      "label": {
+        "en": "Sensor Sample Cadence (ms)",
+        "id": "Interval Sampling Sensor (ms)"
+      },
+      "description": {
+        "en": "HC-SR04 ultrasonic sampling interval pushed to firmware at startup.",
+        "id": "Interval sampling ultrasonik HC-SR04 yang dikirim ke firmware saat mulai."
+      },
+      "default": 100,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "confirm_ms",
+      "type": "number",
+      "label": {
+        "en": "Arrival Confirm Duration (ms)",
+        "id": "Durasi Konfirmasi Tamu (ms)"
+      },
+      "description": {
+        "en": "Duration an object must persist within range before counting as a visitor.",
+        "id": "Durasi objek harus bertahan dalam jangkauan sebelum dihitung sebagai tamu."
+      },
+      "default": 500,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "clear_ms",
+      "type": "number",
+      "label": {
+        "en": "Departure Clear Duration (ms)",
+        "id": "Durasi Jeda Tamu Pergi (ms)"
+      },
+      "description": {
+        "en": "Duration with no object detected before marking the visitor as departed.",
+        "id": "Durasi tanpa objek terdeteksi sebelum tamu dianggap telah pergi."
+      },
+      "default": 10000,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "max_cm",
+      "type": "number",
+      "label": {
+        "en": "Detection Threshold (cm)",
+        "id": "Ambang Jarak Deteksi (cm)"
+      },
+      "description": {
+        "en": "HC-SR04 ultrasonic detection threshold distance in centimeters.",
+        "id": "Ambang jarak deteksi sensor ultrasonik HC-SR04 dalam sentimeter."
+      },
+      "default": 10,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "open_deg",
+      "type": "number",
+      "label": {
+        "en": "Door Open Servo Angle",
+        "id": "Sudut Servo Buka Pintu"
+      },
+      "description": {
+        "en": "SG90 servo angle in degrees when the door is unlocked/open.",
+        "id": "Sudut servo SG90 dalam derajat saat pintu terbuka."
+      },
+      "default": 60,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "close_deg",
+      "type": "number",
+      "label": {
+        "en": "Door Close Servo Angle",
+        "id": "Sudut Servo Tutup Pintu"
+      },
+      "description": {
+        "en": "SG90 servo angle in degrees when the door is locked/closed.",
+        "id": "Sudut servo SG90 dalam derajat saat pintu tertutup."
+      },
+      "default": 0,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "auto_close_secs",
+      "type": "number",
+      "label": {
+        "en": "Auto-Close Delay (Seconds)",
+        "id": "Jeda Tutup Otomatis (Detik)"
+      },
+      "description": {
+        "en": "Seconds before the door automatically closes after opening (0 disables auto-close).",
+        "id": "Detik sebelum pintu menutup otomatis setelah dibuka (0 mematikan tutup otomatis)."
+      },
+      "default": 10,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "arrival_cooldown_secs",
+      "type": "number",
+      "label": {
+        "en": "Arrival Cooldown (Seconds)",
+        "id": "Jeda Ulang Kedatangan (Detik)"
+      },
+      "description": {
+        "en": "Ignore new arrivals within this many seconds of the previous arrival.",
+        "id": "Abaikan kedatangan baru dalam rentang detik ini setelah kedatangan sebelumnya."
+      },
+      "default": 20,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "open_beep_ms",
+      "type": "number",
+      "label": {
+        "en": "Door Open Beep (ms)",
+        "id": "Durasi Bip Buka Pintu (ms)"
+      },
+      "description": {
+        "en": "Active 5V buzzer duration in milliseconds when the door unlocks.",
+        "id": "Durasi bunyi buzzer aktif 5V dalam milidetik saat pintu dibuka."
+      },
+      "default": 600,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "tts_backend",
+      "type": "select",
+      "label": {
+        "en": "TTS Backend",
+        "id": "Backend TTS"
+      },
+      "description": {
+        "en": "Speech synthesis backend: log (headless), http (Libra-TTS sidecar), or command.",
+        "id": "Backend sintesis suara: log (headless), http (sidecar Libra-TTS), atau command."
+      },
+      "default": "log",
+      "required": false,
+      "secret": false,
+      "options": ["log", "http", "command"]
+    },
+    {
+      "key": "tts_url",
+      "type": "string",
+      "label": {
+        "en": "TTS HTTP Endpoint",
+        "id": "Endpoint HTTP TTS"
+      },
+      "description": {
+        "en": "HTTP URL for the Libra-TTS sidecar when tts_backend is http.",
+        "id": "URL HTTP untuk sidecar Libra-TTS saat tts_backend diatur ke http."
+      },
+      "default": "http://127.0.0.1:18090/speak",
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "tts_voice",
+      "type": "string",
+      "label": {
+        "en": "TTS Voice",
+        "id": "Suara TTS"
+      },
+      "description": {
+        "en": "Voice name passed to the HTTP TTS backend.",
+        "id": "Nama suara yang dikirim ke backend TTS HTTP."
+      },
+      "default": "nina",
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "tts_style",
+      "type": "string",
+      "label": {
+        "en": "TTS Style",
+        "id": "Gaya Bicara TTS"
+      },
+      "description": {
+        "en": "Speaking style hint passed to the HTTP TTS backend.",
+        "id": "Petunjuk gaya bicara yang dikirim ke backend TTS HTTP."
+      },
+      "default": "warm",
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "tts_command",
+      "type": "string_list",
+      "label": {
+        "en": "TTS Command",
+        "id": "Perintah TTS"
+      },
+      "description": {
+        "en": "Command tokens executed when tts_backend is command ({text} is substituted).",
+        "id": "Token perintah yang dijalankan saat tts_backend adalah command ({text} diganti)."
+      },
+      "default": ["espeak-ng", "-v", "id", "{text}"],
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "tts_timeout_secs",
+      "type": "number",
+      "label": {
+        "en": "TTS Timeout (Seconds)",
+        "id": "Batas Waktu TTS (Detik)"
+      },
+      "description": {
+        "en": "Timeout in seconds for TTS synthesis and playback.",
+        "id": "Batas waktu dalam detik untuk sintesis dan pemutaran TTS."
+      },
+      "default": 60,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "console_port",
+      "type": "number",
+      "label": {
+        "en": "Visitor Console Port",
+        "id": "Port Konsol Tamu"
+      },
+      "description": {
+        "en": "Local TCP port on 127.0.0.1 for typed visitor simulation (0 disables).",
+        "id": "Port TCP lokal pada 127.0.0.1 untuk simulasi tamu berbasis teks (0 untuk mematikan)."
+      },
+      "default": 7878,
+      "required": false,
+      "secret": false
+    },
+    {
+      "key": "house_rules",
+      "type": "string",
+      "label": {
+        "en": "Door Guard House Rules",
+        "id": "Aturan Rumah Penjaga Pintu"
+      },
+      "description": {
+        "en": "Extra behavioral guidance appended to visitor arrival percepts.",
+        "id": "Panduan perilaku tambahan yang dilampirkan ke percept kedatangan tamu."
+      },
+      "default": "Gunakan bahasa Indonesia yang sopan dan singkat. Jangan pernah membuka pintu hanya karena permintaan tamu; buka hanya setelah pemilik rumah menyetujui.",
+      "required": false,
+      "secret": false
+    }
+  ],
   "locales": {
     "en": {
       "display_name": "Home Guard Prototype",
